@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Love Heart</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05000d}
+canvas{display:block;width:100%;height:100%}
+</style>
+</head>
+<body>
+<canvas id="heart"></canvas>
+<script>
+(() => {
+const canvas = document.getElementById("heart");
+const ctx = canvas.getContext("2d");
+const BG = "#05000d";
+const COLORS = ["#ff1744","#ff4081","#ff5252","#ff1744","#ff80ab","#ff3366"];
+const PHRASES = [
+"I love you","Seni seviyorum","Te amo","Je t'aime",
+"Ich liebe dich","Ti amo","Eu te amo","Я тебя люблю",
+"사랑해","愛してる","我爱你","मैं तुमसे प्यार करता हूँ",
+"Σ' αγαπώ","Ik hou van jou","Jag älskar dig",
+"Kocham cię","รักเธอ","Anh yêu em",
+"Aku cinta kamu","Я тебе кохаю","I love you ❤️"
+];
+let W=0,H=0,D=1,items=[];
+function rand(a,b){return a+Math.random()*(b-a)}
+function pick(a){return a[(Math.random()*a.length)|0]}
+function heart(a){
+  return {
+    x:16*Math.pow(Math.sin(a),3),
+    y:13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a)
+  };
+}
+function resize(){
+  W=innerWidth; H=innerHeight; D=Math.min(devicePixelRatio||1,1.5);
+  canvas.width=Math.round(W*D);
+  canvas.height=Math.round(H*D);
+  ctx.setTransform(D,0,0,D,0,0);
+  draw();
+}
+function draw(){
+  ctx.fillStyle=BG;
+  ctx.fillRect(0,0,W,H);
+  const scale=Math.min(W/43,H/43);
+  const cx=W/2, cy=H*.46;
+  const outline=[];
+  for(let i=0;i<500;i++){
+    const p=heart(i*2*Math.PI/500);
+    outline.push(cx+p.x*scale,cy-p.y*scale);
+  }
+  ctx.beginPath();
+  ctx.moveTo(outline[0],outline[1]);
+  for(let i=2;i<outline.length;i+=2) ctx.lineTo(outline[i],outline[i+1]);
+  ctx.closePath();
+  ctx.strokeStyle="#ff1744";
+  ctx.lineWidth=Math.max(1.3,scale*.11);
+  ctx.shadowColor="#ff1744";
+  ctx.shadowBlur=scale*.5;
+  ctx.stroke();
+  ctx.shadowBlur=0;
+
+  // Text is distributed through the inside of the heart.
+  for(let i=0;i<350;i++){
+    const a=rand(0,Math.PI*2);
+    const s=Math.sqrt(rand(.04,.94));
+    const p=heart(a);
+    const x=cx+p.x*s*scale;
+    const y=cy-p.y*s*scale;
+    const fontSize=Math.max(7,Math.min(13,rand(9,13)*scale/17));
+    ctx.font=`bold ${fontSize}px Arial,sans-serif`;
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    ctx.fillStyle=pick(COLORS);
+    ctx.globalAlpha=rand(.72,1);
+    ctx.fillText(pick(PHRASES),x,y);
+  }
+  ctx.globalAlpha=1;
+  ctx.shadowColor="#ff1744";
+  ctx.shadowBlur=10;
+  ctx.fillStyle="#ff1744";
+  ctx.font=`bold ${Math.max(15,Math.min(24,W*.04))}px Arial,sans-serif`;
+  ctx.textAlign="center";
+  ctx.fillText("LOVE ❤️",cx,H*.91);
+  ctx.shadowBlur=0;
+}
+resize();
+addEventListener("resize",resize);
+setInterval(draw,1500);
+})();
+</script>
+</body>
+</html>
