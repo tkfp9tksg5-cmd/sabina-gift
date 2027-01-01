@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05000d">
+<title>Для Сабины ❤️</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05000d;color:#fff;font-family:Arial,sans-serif}
+body{position:fixed;inset:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.caption{position:absolute;left:0;right:0;top:69%;text-align:center;color:#ff4d79;
+font-size:clamp(18px,5vw,27px);font-weight:700;letter-spacing:3px;text-shadow:0 0 14px #ff1744;animation:pulse 1.5s infinite}
+@keyframes pulse{50%{transform:scale(1.08);text-shadow:0 0 25px #ff1744}}
+.editor{position:absolute;left:4%;right:4%;bottom:calc(10px + env(safe-area-inset-bottom));height:23%;
+min-height:130px;max-height:190px;background:rgba(10,7,20,.96);border:1px solid rgba(255,75,125,.8);
+border-radius:12px;box-shadow:0 0 22px rgba(255,23,68,.22);overflow:hidden;z-index:5}
+.topbar{height:27px;background:#171020;border-bottom:1px solid #392033;display:flex;align-items:center;padding:0 9px;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:#ff456f}
+.dot:nth-child(2){background:#ffb347}.dot:nth-child(3){background:#a879ff}
+.filename{margin-left:6px;color:#d7b6ca;font:10px monospace}
+.status{margin-left:auto;color:#ff7198;font:9px monospace}
+.codeview{height:calc(100% - 27px);overflow:hidden;padding:7px 10px;position:relative}
+.codeflow{font:11px/19px ui-monospace,SFMono-Regular,Consolas,monospace;color:#d9c7e7;white-space:pre;animation:scrollcode 30s linear infinite}
+@keyframes scrollcode{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.pink{color:#ff6b9b}.purple{color:#c39bff}.green{color:#9ee6b2}.blue{color:#80cfff}
+@media(max-height:600px){.caption{top:64%}.editor{height:25%;min-height:112px}.codeflow{font-size:10px;line-height:17px}}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div class="caption">Я ЛЮБЛЮ ТЕБЯ, САБИНА ❤️</div>
+<div class="editor">
+  <div class="topbar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="filename">for_sabina.js</span><span class="status">● RUNNING</span></div>
+  <div class="codeview"><div class="codeflow" id="code"></div></div>
+</div>
+<script>
+const phrases = [
+"Я люблю тебя, Сабина ❤️","I love you, Sabina ❤️","Te amo, Sabina ❤️","Je t’aime, Sabina ❤️",
+"Ich liebe dich, Sabina ❤️","Ti amo, Sabina ❤️","Eu te amo, Sabina ❤️","愛してる、サビナ ❤️",
+"사랑해, 사비나 ❤️","我爱你，萨比娜 ❤️","Я кохаю тебе, Сабіно ❤️","Я цябе кахаю, Сабіна ❤️",
+"Мен сені сүйемін, Сабина ❤️","Мен сени сүйөм, Сабина ❤️","Seni seviyorum, Sabina ❤️",
+"אני אוהב אותך, סבינה ❤️","أحبك يا سابينا ❤️","دوستت دارم، سابینا ❤️","मैं तुमसे प्यार करता हूँ, सबीना ❤️",
+"আমি তোমাকে ভালোবাসি, সাবিনা ❤️","நான் உன்னை காதலிக்கிறேன், சபீனா ❤️","நான் உன்னை நேசிக்கிறேன் ❤️",
+"Te quiero, Sabina ❤️","Amo-te, Sabina ❤️","Ik hou van jou, Sabina ❤️","Jeg elsker deg, Sabina ❤️",
+"Jag älskar dig, Sabina ❤️","Jeg elsker dig, Sabina ❤️","Rakastan sinua, Sabina ❤️","Kocham cię, Sabina ❤️",
+"Ľúbim ťa, Sabina ❤️","Miluji tě, Sabino ❤️","Miluji tě, Sabina ❤️","Szeretlek, Sabina ❤️",
+"Te iubesc, Sabina ❤️","Обичам те, Сабина ❤️","Volim te, Sabina ❤️","Ljubim te, Sabina ❤️",
+"Я кахаю цябе, Сабіна ❤️","Σε αγαπώ, Σαμπίνα ❤️","Seni seviyorum, Sabina ❤️",
+"أحبك يا سابينا ❤️","T'estimo, Sabina ❤️","Ma armastan sind, Sabina ❤️",
+"Es mīlu tevi, Sabina ❤️","Aš tave myliu, Sabina ❤️","Mahal kita, Sabina ❤️",
+"Iniibig kita, Sabina ❤️","Nakupenda, Sabina ❤️","Ngiyakuthanda, Sabina ❤️",
+"Ndagukunda, Sabina ❤️","Mo nifẹ rẹ, Sabina ❤️","Mi amas vin, Sabina ❤️",
+"Volim te, Sabina ❤️","Te amo muito, Sabina ❤️","S'agapo, Sabina ❤️"
+];
+const codeLines = [
+'<span class="purple">const</span> <span class="pink">name</span> = <span class="green">"Sabina"</span>;',
+'<span class="purple">const</span> feeling = <span class="green">"Я люблю тебя"</span>;',
+'<span class="purple">function</span> <span class="blue">sendLove</span>() {',
+'  heart.glow(<span class="green">"#ff1744"</span>);',
+'  particles.gather(<span class="green">"❤️"</span>);',
+'  message.show(<span class="green">"I love you, Sabina"</span>);',
+'  <span class="purple">return</span> forever;',
+'}',
+'<span class="pink">// made with love for Sabina</span>',
+'animateHeart();',
+'while (true) { love++; }'
+];
+document.getElementById('code').innerHTML = (codeLines.concat(codeLines,codeLines)).join('<br>');
+const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d');
+let w=0,h=0,dpr=1,particles=[],start=performance.now();
+function resize(){
+ dpr=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;
+ canvas.width=Math.floor(w*dpr);canvas.height=Math.floor(h*dpr);
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ particles=[];
+ const cx=w/2,cy=h*.37,scale=Math.min(w*.021, h*.0125);
+ for(let i=0;i<310;i++){
+  const t=Math.random()*Math.PI*2;
+  const x=16*Math.pow(Math.sin(t),3);
+  const y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+  const tx=cx+x*scale,ty=cy-y*scale;
+  const a=Math.random()*Math.PI*2,dist= Math.max(w,h)*(.35+Math.random()*.55);
+  particles.push({x:cx+Math.cos(a)*dist,y:cy+Math.sin(a)*dist,tx,ty,
+   phrase:phrases[i%phrases.length],size:8+Math.random()*3,delay:Math.random()*.7,
+   color:['#ff1744','#ff4081','#ff6b9b','#ff80ab'][i%4]});
+ }
+}
+function frame(now){
+ const elapsed=(now-start)/1000;
+ ctx.clearRect(0,0,w,h);
+ const progress=Math.min(1,Math.max(0,(elapsed-0.5)/4.2));
+ const ease=1-Math.pow(1-progress,3);
+ particles.forEach(p=>{
+  const local=Math.max(0,Math.min(1,(progress-p.delay*.18)/.88));
+  const e=1-Math.pow(1-local,3);
+  const x=p.x+(p.tx-p.x)*e,y=p.y+(p.ty-p.y)*e;
+  ctx.globalAlpha=.35+.65*local;
+  ctx.shadowBlur=local?9:0;ctx.shadowColor=p.color;
+  ctx.fillStyle=p.color;ctx.font=`${p.size}px Arial`;
+  ctx.fillText(p.phrase,x,y);
+ });
+ ctx.globalAlpha=1;ctx.shadowBlur=0;
+ // glowing heart outline
+ const cx=w/2,cy=h*.37,scale=Math.min(w*.021,h*.0125);
+ ctx.beginPath();
+ for(let i=0;i<=240;i++){
+  const t=i/240*Math.PI*2;
+  const x=16*Math.pow(Math.sin(t),3);
+  const y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+  const px=cx+x*scale,py=cy-y*scale;
+  if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+ }
+ ctx.closePath();ctx.strokeStyle='rgba(255,60,110,.75)';ctx.lineWidth=1.5;
+ ctx.shadowBlur=18;ctx.shadowColor='#ff1744';ctx.stroke();ctx.shadowBlur=0;
+ requestAnimationFrame(frame);
+}
+addEventListener('resize',resize);resize();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
