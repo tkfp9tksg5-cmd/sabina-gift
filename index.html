@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#030305">
+<title>CodeRose</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030305}
+body{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#d9d2dc}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.code{
+ position:absolute;left:4%;right:4%;bottom:2.5%;height:clamp(112px,20vh,175px);
+ padding:9px 12px;border:1px solid rgba(154,139,174,.3);border-radius:7px;
+ background:rgba(9,8,14,.86);box-shadow:0 8px 30px #000b;overflow:hidden;
+ color:#aaa3b6;font-size:clamp(8px,1.8vw,11px);line-height:1.55;
+}
+.codehead{display:flex;justify-content:space-between;color:#81798d;border-bottom:1px solid #ffffff14;padding-bottom:5px;margin-bottom:5px}
+#codeLines{height:calc(100% - 23px);overflow:hidden;white-space:pre;position:relative}
+#codeInner{will-change:transform;animation:scrollCode 15s linear infinite}
+@keyframes scrollCode{0%{transform:translateY(0)}100%{transform:translateY(-48%)}}
+.pink{color:#d99abf}.green{color:#91bd9a}.blue{color:#8eadd9}.muted{color:#706b7a}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="code">
+ <div class="codehead"><span>✦ garden.js</span><span>● ● ●</span></div>
+ <div id="codeLines"><div id="codeInner">
+<span class="pink">const</span> garden = <span class="blue">new</span> NightGarden();
+<span class="pink">for</span> (<span class="pink">const</span> rose <span class="pink">of</span> garden.flowers) {
+  rose.petals = <span class="green">"starlight"</span>;
+  rose.glow(<span class="green">true</span>);
+  rose.bloom({ speed: <span class="green">"slow"</span> });
+}
+<span class="muted">// little lights become flowers</span>
+<span class="pink">function</span> <span class="blue">drawPetal</span>(x, y, angle) {
+  return sparkle(x, y, angle);
+}
+garden.render();
+<span class="muted">// keep growing...</span>
+<span class="pink">const</span> colors = [<span class="green">"#e8bfd2"</span>, <span class="green">"#c9a9c5"</span>, <span class="green">"#82aa8c"</span>];
+<span class="pink">await</span> garden.animate({ particles: <span class="green">"many"</span> });
+<span class="muted">// a quiet little universe</span>
+<span class="pink">const</span> garden = <span class="blue">new</span> NightGarden();
+<span class="pink">for</span> (<span class="pink">const</span> rose <span class="pink">of</span> garden.flowers) {
+  rose.petals = <span class="green">"starlight"</span>;
+  rose.glow(<span class="green">true</span>);
+  rose.bloom({ speed: <span class="green">"slow"</span> });
+}
+<span class="muted">// little lights become flowers</span>
+<span class="pink">function</span> <span class="blue">drawPetal</span>(x, y, angle) {
+  return sparkle(x, y, angle);
+}
+garden.render();
+ </div></div>
+</div>
+<script>
+(()=>{
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d',{alpha:false});
+let w=0,h=0,dpr=1,particles=[],start=performance.now(),raf=0;
+function resize(){dpr=Math.min(devicePixelRatio||1,1.25);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);build()}
+const rand=(a,b)=>a+Math.random()*(b-a);
+function build(){
+ particles=[];
+ const centers=[{x:.22,y:.28,s:.19},{x:.5,y:.23,s:.22},{x:.78,y:.28,s:.19},{x:.5,y:.57,s:.18}];
+ centers.forEach((f,index)=>{
+  const cx=w*f.x,cy=h*f.y,scale=Math.min(w,h)*f.s;
+  // luminous flower head: overlapping rounded petals and curled inner layers
+  for(let i=0;i<470;i++){
+   const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random()),lobes=Math.cos(5*a);
+   const radius=(.55+.2*lobes)*r;
+   let x=cx+Math.cos(a)*radius*scale*1.08,y=cy+Math.sin(a)*radius*scale*.9;
+   if(Math.random()<.42){const t=rand(0,Math.PI*5.5),rr=rand(.02,.4);x=cx+Math.cos(t)*rr*scale;y=cy+Math.sin(t)*rr*scale*.75}
+   particles.push({x,y,fx:rand(-w*.1,w*1.1),fy:rand(-h*.1,h*.85),delay:rand(0,2100)+index*230,size:rand(4,8),ch:['·','✧','*','+','⋆','˚','˖'][Math.floor(Math.random()*7)],color:Math.random()<.25?'#f5c5d8':(Math.random()<.5?'#d7b6cb':'#b99db8'),phase:rand(0,7)});
+  }
+  // green stems and paired leaves
+  for(let i=0;i<180;i++){
+   const u=Math.random(),stemX=cx+Math.sin(u*1.8)*scale*.04;
+   let x=stemX+rand(-2,2),y=cy+scale*.65+u*scale*1.65;
+   if(Math.random()<.52){const side=Math.random()<.5?-1:1,v=rand(.1,1);x=cx+side*v*scale*.65;y=cy+scale*(1.02+v*.45)}
+   particles.push({x,y,fx:rand(-w*.1,w*1.1),fy:rand(-h*.1,h*.85),delay:rand(250,2500)+index*230,size:rand(4,7),ch:['·','+','✦','˖'][Math.floor(Math.random()*4)],color:Math.random()<.5?'#71977c':'#9ab89a',phase:rand(0,7)});
+  }
+ });
+ // a few drifting sparks between blooms
+ for(let i=0;i<130;i++){const x=rand(0,w),y=rand(0,h*.72);particles.push({x,y,fx:x+rand(-60,60),fy:y+rand(-70,70),delay:rand(0,3000),size:rand(4,7),ch:'✧',color:'#bda8bc',phase:rand(0,7),loose:true})}
+}
+function draw(now){
+ const elapsed=now-start;ctx.fillStyle='#030305';ctx.fillRect(0,0,w,h);
+ for(const p of particles){const q=Math.max(0,Math.min(1,(elapsed-p.delay)/1900));if(q<=0)continue;const e=1-Math.pow(1-q,3);const x=p.fx+(p.x-p.fx)*e+(p.loose?Math.sin(elapsed*.0006+p.phase)*6:0),y=p.fy+(p.y-p.fy)*e+(p.loose?Math.cos(elapsed*.0005+p.phase)*7:0);ctx.globalAlpha=q*(.7+.3*Math.sin(elapsed*.0014+p.phase));ctx.fillStyle=p.color;ctx.font=`${p.size}px Georgia,serif`;ctx.fillText(p.ch,x,y)}
+ ctx.globalAlpha=1;raf=requestAnimationFrame(draw);
+}
+addEventListener('resize',resize);resize();raf=requestAnimationFrame(draw);
+})();
+</script>
+</body></html>
